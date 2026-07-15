@@ -1,0 +1,51 @@
+﻿<Window x:Class="BarberProblem.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="MainWindow" Height="450" Width="800">
+
+    <Grid VerticalAlignment="Center" HorizontalAlignment="Center">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <!-- 第一排: WorkSeats -->
+            <RowDefinition Height="Auto" />
+            <!-- 第二排: WaitSeats -->
+            <RowDefinition Height="Auto" />
+            <!-- 第三排: 按鈕 -->
+        </Grid.RowDefinitions>
+
+        <!-- 自動產生 WorkCustomers 的 Label -->
+        <ItemsControl Grid.Row="0" ItemsSource="{Binding WorkCustomers}" Margin="0,0,0,20">
+            <ItemsControl.ItemsPanel>
+                <ItemsPanelTemplate>
+                    <StackPanel Orientation="Horizontal" HorizontalAlignment="Center"/>
+                </ItemsPanelTemplate>
+            </ItemsControl.ItemsPanel>
+            <ItemsControl.ItemTemplate>
+                <DataTemplate>
+                    <Label Content="{Binding Status}" FontSize="15" Margin="0,0,10,0"/>
+                </DataTemplate>
+            </ItemsControl.ItemTemplate>
+        </ItemsControl>
+
+        <!-- 自動產生 WaitCustomers 的 Label -->
+        <ItemsControl Grid.Row="1" ItemsSource="{Binding WaitCustomers}" Margin="0,0,0,20">
+            <ItemsControl.ItemsPanel>
+                <ItemsPanelTemplate>
+                    <StackPanel Orientation="Horizontal" HorizontalAlignment="Center"/>
+                </ItemsPanelTemplate>
+            </ItemsControl.ItemsPanel>
+            <ItemsControl.ItemTemplate>
+                <DataTemplate>
+                    <Label Content="{Binding Status}" FontSize="15" Margin="0,0,10,0"/>
+                </DataTemplate>
+            </ItemsControl.ItemTemplate>
+        </ItemsControl>
+
+        <!-- 第三排: 兩個 Button -->
+        <StackPanel Grid.Row="2" Orientation="Horizontal" HorizontalAlignment="Center">
+            <Button Content="Add Customer" Command="{Binding AddCustomerCommand}"  Width="120" Height="35" Margin="0,0,20,0" />
+            <Button Content="Fill Customer" Command="{Binding FillCustomerCommand}" Width="120" Height="35" Margin="0,0,20,0" />
+            <Button Content="Render Customer" Command="{Binding RenderCustomerCommand}" Width="120" Height="35" />
+        </StackPanel>
+    </Grid>
+</Window>
