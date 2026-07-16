@@ -38,5 +38,12 @@ namespace BarberProblem.Models
                 OnPropertyChanged(nameof(Name));
             }
         }
+
+        public CustomerDTO() { }
+        public CustomerDTO(Customer customer)
+        {
+            this.Status = customer.Status;
+            this.Name = customer.Name;
+        }
     }
 }

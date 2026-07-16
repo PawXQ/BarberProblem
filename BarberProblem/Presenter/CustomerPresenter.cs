@@ -13,24 +13,42 @@ namespace BarberProblem.Presenter
     {
         ICustomerView customerView;
 
-        private ConcurrentQueue<Customer> WaitCustomersQueue = new ConcurrentQueue<Customer>();
-        private ConcurrentBag<Customer> WaitCustomers = new ConcurrentBag<Customer>();
-        private ConcurrentBag<Customer> WorkCustomers = new ConcurrentBag<Customer>();
+        private ConcurrentQueue<Customer> waitCustomersQueue = new ConcurrentQueue<Customer>();
+        private List<Customer> waitCustomers = new List<Customer>();
+        private Customer WorkCustomer = new Customer();
+
+        private List<CustomerDTO> waitCustomersDTO = new List<CustomerDTO>();
 
         public CustomerPresenter(ICustomerView customerView)
         {
             this.customerView = customerView;
+
+            for (int i = 0; i < 5; i++)
+            {
+                Customer waitCustomer = new Customer();
+                waitCustomers.Add(waitCustomer);
+                waitCustomersQueue.Enqueue(waitCustomer);
+            }
         }
 
-        public void AddCustomer()
+        public bool AddCustomer()
         {
-            Customer customer = new Customer();
-            WaitCustomersQueue.Enqueue(customer);
+            Customer customer = waitCustomers.FirstOrDefault(x => x.Status == "Empty");
+            if (customer != null)
+            {
+                customer.Status = "Wait";
+                return true;
+            }
+
+            return false;
         }
 
         public void FetchCustomer()
         {
-
+            this.waitCustomersDTO.Clear();
+            CustomerDTOTranslate();
+            this.customerView.RenderWaitCustomers(this.waitCustomersDTO);
+            this.customerView.RenderWorkCustomer(this.WorkCustomer.Status);
         }
 
         public void StartMission()
@@ -41,6 +59,15 @@ namespace BarberProblem.Presenter
         public void StopMission()
         {
             throw new NotImplementedException();
+        }
+
+        private void CustomerDTOTranslate()
+        {
+            foreach (var waitCustomer in this.waitCustomers)
+            {
+                CustomerDTO waitCustomerDTO = new CustomerDTO(waitCustomer);
+                this.waitCustomersDTO.Add(waitCustomerDTO);
+            }
         }
     }
 }

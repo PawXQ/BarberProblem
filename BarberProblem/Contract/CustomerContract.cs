@@ -12,13 +12,15 @@ namespace BarberProblem.Contract
         internal interface ICustomerPresenter
         {
             void StartMission();
-            void AddCustomer();
+            bool AddCustomer();
             void FetchCustomer();
             void StopMission();
         }
+
         internal interface ICustomerView
         {
-            void RenderCustomers(List<CustomerDTO> customers);
+            void RenderWaitCustomers(List<CustomerDTO> waitCustomers);
+            void RenderWorkCustomer(string Status);
         }
     }
 }

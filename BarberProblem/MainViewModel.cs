@@ -3,6 +3,7 @@ using BarberProblem.Presenter;
 using System;
 using System.Collections.Generic;
 using System.Collections.ObjectModel;
+using System.ComponentModel;
 using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
@@ -12,86 +13,94 @@ using static BarberProblem.Contract.CustomerContract;
 
 namespace BarberProblem
 {
-    internal class MainViewModel : ICustomerView
+    internal class MainViewModel : ICustomerView, INotifyPropertyChanged
     {
         ICustomerPresenter customerPresenter;
 
+        private ObservableCollection<CustomerDTO> _waitCustomers { get; set; } = new ObservableCollection<CustomerDTO>();
+        public ObservableCollection<CustomerDTO> WaitCustomers
+        {
+            get => _waitCustomers;
+            set
+            {
+                _waitCustomers = value;
+                OnPropertyChanged(nameof(WaitCustomers));
+            }
+        }
 
-        public ObservableCollection<CustomerDTO> WaitCustomers { get; set; } = new ObservableCollection<CustomerDTO>();
-        public ObservableCollection<CustomerDTO> WorkCustomers { get; set; } = new ObservableCollection<CustomerDTO>();
-        public Queue<CustomerDTO> WaitCustomersQueue = new Queue<CustomerDTO>();
+        private string _workCustomerText = "Empty";
+        public string WorkCustomerText
+        {
+            get => _workCustomerText;
+            set
+            {
+                _workCustomerText = value;
+                OnPropertyChanged(nameof(WorkCustomerText));
+            }
+        }
+
+        public event PropertyChangedEventHandler PropertyChanged;
+        protected void OnPropertyChanged(string propertyName)
+        {
+            PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(propertyName));
+        }
+
         public ICommand AddCustomerCommand { get; set; }
         public ICommand FillCustomerCommand { get; set; }
         public ICommand RenderCustomerCommand { get; set; }
+
+        public System.Threading.Timer FetchCustomerTimer;
 
         public MainViewModel()
         {
             this.customerPresenter = new CustomerPresenter(this);
 
-
-
-            for (int i = 0; i < 5; i++)
-            {
-                CustomerDTO waitSeatDTO = new CustomerDTO();
-                waitSeatDTO.Name = $"Customer{i + 1}";
-                WaitCustomers.Add(waitSeatDTO);
-                WaitCustomersQueue.Enqueue(waitSeatDTO);
-            }
-
-            CustomerDTO workSeatDTO = new CustomerDTO();
-            WorkCustomers.Add(workSeatDTO);
-
-
             this.AddCustomerCommand = new RelayCommand(AddCustomer, () => true);
             this.FillCustomerCommand = new RelayCommand(FillCustomer, () => true);
             this.RenderCustomerCommand = new RelayCommand(RenderCustomer, () => true);
+
+            this.FetchCustomerTimer = new System.Threading.Timer(FetchCustomer, null, 0, 1000);
+        }
+
+        public void FetchCustomer(object state)
+        {
+            this.customerPresenter.FetchCustomer();
         }
 
         public void RenderCustomer()
         {
-            Application.Current.Dispatcher.Invoke(() =>
-            {
-                WaitCustomers.Clear();
-                foreach (var customerDTO in WaitCustomersQueue)
-                {
-                    WaitCustomers.Add(customerDTO);
-                }
-            });
+
         }
 
         private void AddCustomer()
         {
-            Application.Current.Dispatcher.Invoke(() =>
+            bool result = this.customerPresenter.AddCustomer();
+
+            if (!result)
             {
-                CustomerDTO waitCustomer = WaitCustomersQueue.FirstOrDefault(x => x.Status == "Empty");
-                if (waitCustomer != null) { waitCustomer.Status = "Wait"; }
-            });
+                MessageBox.Show($"Customer Filled.");
+            }
         }
 
         private void FillCustomer()
         {
+
+        }
+
+        public void RenderWaitCustomers(List<CustomerDTO> waitCustomers)
+        {
             Application.Current.Dispatcher.Invoke(() =>
             {
-                if (WaitCustomersQueue.Count == 0) return;
-                if (WaitCustomersQueue.FirstOrDefault()?.Status == "Empty") return;
-                CustomerDTO waitCustomer = WaitCustomersQueue.Dequeue();
-                waitCustomer.Status = "Work";
-                WorkCustomers[0] = waitCustomer;
-
-                CustomerDTO newCustomer = new CustomerDTO();
-                WaitCustomersQueue.Enqueue(newCustomer);
-
-                WaitCustomers.Clear();
-                foreach (var customerDTO in WaitCustomersQueue)
-                {
-                    WaitCustomers.Add(customerDTO);
-                }
+                this.WaitCustomers = new ObservableCollection<CustomerDTO>(waitCustomers);
             });
         }
 
-        public void RenderCustomers(List<CustomerDTO> customers)
+        public void RenderWorkCustomer(string Status)
         {
-            throw new NotImplementedException();
+            Application.Current.Dispatcher.Invoke(() =>
+            {
+                this._workCustomerText = Status;
+            });
         }
     }
 }

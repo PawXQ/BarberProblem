@@ -14,7 +14,7 @@
         </Grid.RowDefinitions>
 
         <!-- 自動產生 WorkCustomers 的 Label -->
-        <ItemsControl Grid.Row="0" ItemsSource="{Binding WorkCustomers}" Margin="0,0,0,20">
+        <!--<ItemsControl Grid.Row="0" ItemsSource="{Binding WorkCustomers}" Margin="0,0,0,20">
             <ItemsControl.ItemsPanel>
                 <ItemsPanelTemplate>
                     <StackPanel Orientation="Horizontal" HorizontalAlignment="Center"/>
@@ -25,7 +25,10 @@
                     <Label Content="{Binding Status}" FontSize="15" Margin="0,0,10,0"/>
                 </DataTemplate>
             </ItemsControl.ItemTemplate>
-        </ItemsControl>
+        </ItemsControl>-->
+
+        <!-- 單一 WorkCustomer 的 Label -->
+        <Label Grid.Row="0" Content="{Binding WorkCustomerText}" FontSize="15" Margin="0,0,0,20" HorizontalAlignment="Center"/>
 
         <!-- 自動產生 WaitCustomers 的 Label -->
         <ItemsControl Grid.Row="1" ItemsSource="{Binding WaitCustomers}" Margin="0,0,0,20">
