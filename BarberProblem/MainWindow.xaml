@@ -39,7 +39,11 @@
             </ItemsControl.ItemsPanel>
             <ItemsControl.ItemTemplate>
                 <DataTemplate>
-                    <Label Content="{Binding Status}" FontSize="15" Margin="0,0,10,0"/>
+                    <TextBlock FontSize="15" Margin="0,0,10,0">
+                        <Run Text="{Binding Name}"></Run>
+                        <Run Text="{Binding Status}"></Run>
+                    </TextBlock>
+                    <!--<Label Content="{Binding Name}" FontSize="15" Margin="0,0,10,0"/>-->
                 </DataTemplate>
             </ItemsControl.ItemTemplate>
         </ItemsControl>
@@ -47,7 +51,7 @@
         <!-- 第三排: 兩個 Button -->
         <StackPanel Grid.Row="2" Orientation="Horizontal" HorizontalAlignment="Center">
             <Button Content="Add Customer" Command="{Binding AddCustomerCommand}"  Width="120" Height="35" Margin="0,0,20,0" />
-            <Button Content="Fill Customer" Command="{Binding FillCustomerCommand}" Width="120" Height="35" Margin="0,0,20,0" />
+            <Button Content="Test Customer" Command="{Binding TestCustomerCommand}" Width="120" Height="35" Margin="0,0,20,0" />
             <Button Content="Render Customer" Command="{Binding RenderCustomerCommand}" Width="120" Height="35" />
         </StackPanel>
     </Grid>

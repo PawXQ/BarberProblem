@@ -1,5 +1,6 @@
 ﻿using BarberProblem.Models;
 using BarberProblem.Presenter;
+using BarberProblem.Test;
 using System;
 using System.Collections.Generic;
 using System.Collections.ObjectModel;
@@ -46,7 +47,7 @@ namespace BarberProblem
         }
 
         public ICommand AddCustomerCommand { get; set; }
-        public ICommand FillCustomerCommand { get; set; }
+        public ICommand TestCustomerCommand { get; set; }
         public ICommand RenderCustomerCommand { get; set; }
 
         public System.Threading.Timer FetchCustomerTimer;
@@ -56,7 +57,7 @@ namespace BarberProblem
             this.customerPresenter = new CustomerPresenter(this);
 
             this.AddCustomerCommand = new RelayCommand(AddCustomer, () => true);
-            this.FillCustomerCommand = new RelayCommand(FillCustomer, () => true);
+            this.TestCustomerCommand = new RelayCommand(BtnTest_Click, () => true);
             this.RenderCustomerCommand = new RelayCommand(RenderCustomer, () => true);
 
             this.FetchCustomerTimer = new System.Threading.Timer(FetchCustomer, null, 0, 1000);
@@ -69,7 +70,7 @@ namespace BarberProblem
 
         public void RenderCustomer()
         {
-
+            //this.customerPresenter.FetchCustomer();
         }
 
         private void AddCustomer()
@@ -99,8 +100,18 @@ namespace BarberProblem
         {
             Application.Current.Dispatcher.Invoke(() =>
             {
-                this._workCustomerText = Status;
+                this.WorkCustomerText = Status;
             });
+        }
+
+        private async void BtnTest_Click()
+        {
+            // 假設 presenter 是你已經實作並綁定好 View 的 ICustomerPresenter 實例
+            var tester = new BarberConcurrencyTester(customerPresenter);
+            //await tester.RunExtremeScenarioAsync();
+            //await tester.RunIntermittentScenarioAsync();
+            //await tester.RunEmptyFetchScenarioAsync();
+            await tester.RunProducerConsumerClashAsync();
         }
     }
 }

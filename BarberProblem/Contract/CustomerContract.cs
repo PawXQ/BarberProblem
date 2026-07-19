@@ -14,7 +14,7 @@ namespace BarberProblem.Contract
             void StartMission();
             bool AddCustomer();
             void FetchCustomer();
-            void StopMission();
+            //void StopMission();
         }
 
         internal interface ICustomerView
