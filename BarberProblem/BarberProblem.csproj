@@ -57,7 +57,6 @@
     </ApplicationDefinition>
     <Compile Include="Contract\CustomerContract.cs" />
     <Compile Include="Models\Customer.cs" />
-    <Compile Include="Models\View.cs" />
     <Compile Include="Presenter\CustomerPresenter.cs" />
     <Compile Include="RelayCommand.cs" />
     <Compile Include="Test\BarberConcurrencyTester.cs" />

@@ -27,8 +27,15 @@
             </ItemsControl.ItemTemplate>
         </ItemsControl>-->
 
-        <!-- 單一 WorkCustomer 的 Label -->
-        <Label Grid.Row="0" Content="{Binding WorkCustomerText}" FontSize="15" Margin="0,0,0,20" HorizontalAlignment="Center"/>
+        <!--單一 WorkCustomer 的 Label-->
+        <!--<Label Grid.Row="0" Content="{Binding WorkCustomerText}" FontSize="15" Margin="0,0,0,20" HorizontalAlignment="Center"/>-->
+        <!--單一 BarberStatus 的 Label-->
+        <!--<Label Grid.Row="0" Content="{Binding BarberStatusText}" FontSize="15" Margin="0,0,0,20" HorizontalAlignment="Center"/>-->
+
+        <StackPanel Grid.Row="0" Orientation="Horizontal" HorizontalAlignment="Center">
+            <Label Grid.Row="0" Content="{Binding WorkCustomerText}" FontSize="15" Margin="0,0,0,20" HorizontalAlignment="Center"/>
+            <Label Grid.Row="0" Content="{Binding BarberStatusText}" FontSize="15" Margin="20,0,0,20" HorizontalAlignment="Center"/>
+        </StackPanel>
 
         <!-- 自動產生 WaitCustomers 的 Label -->
         <ItemsControl Grid.Row="1" ItemsSource="{Binding WaitCustomers}" Margin="0,0,0,20">
@@ -41,6 +48,7 @@
                 <DataTemplate>
                     <TextBlock FontSize="15" Margin="0,0,10,0">
                         <Run Text="{Binding Name}"></Run>
+                        <LineBreak></LineBreak>
                         <Run Text="{Binding Status}"></Run>
                     </TextBlock>
                     <!--<Label Content="{Binding Name}" FontSize="15" Margin="0,0,10,0"/>-->

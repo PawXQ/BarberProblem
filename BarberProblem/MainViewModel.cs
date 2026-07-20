@@ -40,6 +40,17 @@ namespace BarberProblem
             }
         }
 
+        private string _barberStatusText = "Sleep";
+        public string BarberStatusText
+        {
+            get => _barberStatusText;
+            set
+            {
+                _barberStatusText = value;
+                OnPropertyChanged(nameof(BarberStatusText));
+            }
+        }
+
         public event PropertyChangedEventHandler PropertyChanged;
         protected void OnPropertyChanged(string propertyName)
         {
@@ -101,6 +112,14 @@ namespace BarberProblem
             Application.Current.Dispatcher.Invoke(() =>
             {
                 this.WorkCustomerText = Status;
+            });
+        }
+
+        public void RenderBarberStatus(string Status)
+        {
+            Application.Current.Dispatcher.Invoke(() =>
+            {
+                this.BarberStatusText = Status;
             });
         }
 

@@ -2,6 +2,7 @@
 using System;
 using System.Collections.Concurrent;
 using System.Collections.Generic;
+using System.Diagnostics;
 using System.Linq;
 using System.Text;
 using System.Threading;
@@ -16,12 +17,15 @@ namespace BarberProblem.Presenter
 
         private ConcurrentQueue<Customer> waitCustomersQueue = new ConcurrentQueue<Customer>();
         private Customer WorkCustomer = new Customer();
+        private string BarberStatus = "Sleep";
 
         private List<CustomerDTO> waitCustomersDTO = new List<CustomerDTO>();
 
         AutoResetEvent AutoResetEvent = new AutoResetEvent(false);
 
         private int sn = 0;
+
+        private CancellationTokenSource cts;
 
         public CustomerPresenter(ICustomerView customerView)
         {
@@ -45,6 +49,10 @@ namespace BarberProblem.Presenter
             {
                 customer.Status = "Wait";
                 this.AutoResetEvent.Set();
+                if (cts != null)
+                {
+                    StopPrepare();
+                }
                 return true;
             }
 
@@ -57,6 +65,7 @@ namespace BarberProblem.Presenter
             CustomerDTOTranslate();
             this.customerView.RenderWaitCustomers(this.waitCustomersDTO);
             this.customerView.RenderWorkCustomer(this.WorkCustomer.Status);
+            this.customerView.RenderBarberStatus(this.BarberStatus);
         }
 
         public void StartMission()
@@ -67,14 +76,13 @@ namespace BarberProblem.Presenter
                 {
                     AutoResetEvent.WaitOne();
 
+
+
                     await GetOverHere();
+
+
                 }
             });
-        }
-
-        public void StopMission()
-        {
-            throw new NotImplementedException();
         }
 
         private void CustomerDTOTranslate()
@@ -88,9 +96,16 @@ namespace BarberProblem.Presenter
 
         private async Task GetOverHere()
         {
+            if (this.BarberStatus == "Sleep")
+            {
+                this.BarberStatus = "Prepare";
+                await Task.Delay(3000);
+            }
+
             if (waitCustomersQueue.TryDequeue(out Customer waitCustomer)) { this.WorkCustomer = waitCustomer; }
 
             this.WorkCustomer.Status = $"{this.WorkCustomer.Name} Work";
+            this.BarberStatus = "Busy";
 
             Customer newWaitCustomer = new Customer();
             newWaitCustomer.Name = $"C{sn + 1}";
@@ -99,11 +114,38 @@ namespace BarberProblem.Presenter
 
             await Task.Delay(3000);
             this.WorkCustomer.Status = "Empty";
+            this.BarberStatus = "Prepare";
 
             if (waitCustomersQueue.FirstOrDefault().Status == "Wait")
             {
                 AutoResetEvent.Set();
+                return;
             }
+
+            if (this.BarberStatus == "Prepare")
+            {
+                try
+                {
+                    cts = new CancellationTokenSource();
+                    await Task.Delay(3000, this.cts.Token);
+                    if (cts.IsCancellationRequested)
+                    {
+                        cts = null;
+                        return;
+                    }
+                    cts = null;
+                    this.BarberStatus = "Sleep";
+                }
+                catch (OperationCanceledException)
+                {
+                    Debug.WriteLine("Baber sleep interrupt.");
+                }
+            }
+        }
+
+        public void StopPrepare()
+        {
+            cts.Cancel();
         }
     }
 }
