@@ -1,59 +1,194 @@
 ﻿<Window x:Class="BarberProblem.MainWindow"
         xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-        Title="MainWindow" Height="450" Width="800">
+        Title="Space Barber Station" Height="500" Width="850"
+        Background="#080B12"
+        WindowStartupLocation="CenterScreen">
 
-    <Grid VerticalAlignment="Center" HorizontalAlignment="Center">
-        <Grid.RowDefinitions>
-            <RowDefinition Height="Auto" />
-            <!-- 第一排: WorkSeats -->
-            <RowDefinition Height="Auto" />
-            <!-- 第二排: WaitSeats -->
-            <RowDefinition Height="Auto" />
-            <!-- 第三排: 按鈕 -->
-        </Grid.RowDefinitions>
+    <Window.Resources>
+        <!-- 1. 星空背景 (保持深邃感) -->
+        <DrawingBrush x:Key="StarryBackground" Viewport="0,0,100,100" ViewportUnits="Absolute" TileMode="Tile">
+            <DrawingBrush.Drawing>
+                <DrawingGroup>
+                    <GeometryDrawing Brush="#050810">
+                        <GeometryDrawing.Geometry>
+                            <RectangleGeometry Rect="0,0,100,100"/>
+                        </GeometryDrawing.Geometry>
+                    </GeometryDrawing>
+                    <GeometryDrawing Brush="#40FFFFFF">
+                        <GeometryDrawing.Geometry>
+                            <GeometryGroup>
+                                <EllipseGeometry Center="15,25" RadiusX="0.8" RadiusY="0.8"/>
+                                <EllipseGeometry Center="75,85" RadiusX="1.2" RadiusY="1.2"/>
+                                <EllipseGeometry Center="45,60" RadiusX="0.5" RadiusY="0.5"/>
+                                <EllipseGeometry Center="85,15" RadiusX="0.7" RadiusY="0.7"/>
+                            </GeometryGroup>
+                        </GeometryDrawing.Geometry>
+                    </GeometryDrawing>
+                </DrawingGroup>
+            </DrawingBrush.Drawing>
+        </DrawingBrush>
 
-        <!-- 自動產生 WorkCustomers 的 Label -->
-        <!--<ItemsControl Grid.Row="0" ItemsSource="{Binding WorkCustomers}" Margin="0,0,0,20">
-            <ItemsControl.ItemsPanel>
-                <ItemsPanelTemplate>
-                    <StackPanel Orientation="Horizontal" HorizontalAlignment="Center"/>
-                </ItemsPanelTemplate>
-            </ItemsControl.ItemsPanel>
-            <ItemsControl.ItemTemplate>
-                <DataTemplate>
-                    <Label Content="{Binding Status}" FontSize="15" Margin="0,0,10,0"/>
-                </DataTemplate>
-            </ItemsControl.ItemTemplate>
-        </ItemsControl>-->
+        <!-- 2. 高級太空銀金屬漸層 (模擬金屬光澤與反光) -->
+        <LinearGradientBrush x:Key="SilverMetallic" StartPoint="0,0" EndPoint="1,1">
+            <GradientStop Color="#F0F8FF" Offset="0.0"/>
+            <GradientStop Color="#9CA3AF" Offset="0.3"/>
+            <GradientStop Color="#E5E7EB" Offset="0.6"/>
+            <GradientStop Color="#6B7280" Offset="0.85"/>
+            <GradientStop Color="#FFFFFF" Offset="1.0"/>
+        </LinearGradientBrush>
 
-        <StackPanel Grid.Row="0" Orientation="Horizontal" HorizontalAlignment="Center">
-            <Label Grid.Row="0" Content="{Binding WorkCustomerText}" FontSize="15" Margin="0,0,0,20" HorizontalAlignment="Center"/>
-            <Label Grid.Row="0" Content="{Binding BarberStatusText}" FontSize="15" Margin="20,0,0,20" HorizontalAlignment="Center"/>
-        </StackPanel>
+        <!-- 3. 科技感幽靈按鈕 (帶銀色金屬邊框) -->
+        <Style x:Key="TechGhostButton" TargetType="Button">
+            <Setter Property="Background" Value="#0AFFFFFF"/>
+            <Setter Property="Foreground" Value="#E5E7EB"/>
+            <Setter Property="BorderBrush" Value="{StaticResource SilverMetallic}"/>
+            <Setter Property="BorderThickness" Value="1.5"/>
+            <Setter Property="FontFamily" Value="Consolas"/>
+            <Setter Property="FontSize" Value="14"/>
+            <Setter Property="FontWeight" Value="Bold"/>
+            <Setter Property="Cursor" Value="Hand"/>
+            <Setter Property="RenderTransformOrigin" Value="0.5,0.5"/>
+            <Setter Property="RenderTransform">
+                <Setter.Value>
+                    <ScaleTransform ScaleX="1" ScaleY="1"/>
+                </Setter.Value>
+            </Setter>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Border x:Name="border" Background="{TemplateBinding Background}" 
+                                BorderBrush="{TemplateBinding BorderBrush}" 
+                                BorderThickness="{TemplateBinding BorderThickness}" 
+                                CornerRadius="4">
+                            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <!-- Hover: 邊框發出科技藍光暈 -->
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="border" Property="BorderBrush" Value="#00E5FF"/>
+                                <Setter Property="Foreground" Value="#00E5FF"/>
+                                <Setter TargetName="border" Property="Effect">
+                                    <Setter.Value>
+                                        <DropShadowEffect Color="#00E5FF" BlurRadius="12" ShadowDepth="0"/>
+                                    </Setter.Value>
+                                </Setter>
+                            </Trigger>
+                            <!-- Pressed: 物理反饋 -->
+                            <Trigger Property="IsPressed" Value="True">
+                                <Setter Property="RenderTransform">
+                                    <Setter.Value>
+                                        <ScaleTransform ScaleX="0.95" ScaleY="0.95"/>
+                                    </Setter.Value>
+                                </Setter>
+                                <Setter TargetName="border" Property="Background" Value="#2000E5FF"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
 
-        <!-- 自動產生 WaitCustomers 的 Label -->
-        <ItemsControl Grid.Row="1" ItemsSource="{Binding WaitCustomers}" Margin="0,0,0,20">
-            <ItemsControl.ItemsPanel>
-                <ItemsPanelTemplate>
-                    <StackPanel Orientation="Horizontal" HorizontalAlignment="Center"/>
-                </ItemsPanelTemplate>
-            </ItemsControl.ItemsPanel>
-            <ItemsControl.ItemTemplate>
-                <DataTemplate>
-                    <TextBlock FontSize="15" Margin="0,0,10,0">
-                        <Run Text="{Binding Name}"></Run>
-                        <LineBreak></LineBreak>
-                        <Run Text="{Binding Status}"></Run>
-                    </TextBlock>
-                </DataTemplate>
-            </ItemsControl.ItemTemplate>
-        </ItemsControl>
+        <!-- 4. 等待區座位面板 (太空艙銀框風格) -->
+        <DataTemplate x:Key="WaitSeatTemplate">
+            <Border BorderBrush="{StaticResource SilverMetallic}" BorderThickness="1.5" 
+                    Background="#15000000" CornerRadius="6" Margin="8,0,8,0" Padding="15,10" MinWidth="110">
+                <Border.Effect>
+                    <DropShadowEffect Color="#000000" BlurRadius="5" ShadowDepth="2" Opacity="0.5"/>
+                </Border.Effect>
+                <StackPanel>
+                    <TextBlock Text="{Binding Name}" Foreground="#FFFFFF" FontSize="15" FontFamily="Consolas" HorizontalAlignment="Center" FontWeight="Bold"/>
+                    <Rectangle Height="1.5" Fill="{StaticResource SilverMetallic}" Margin="0,6" Opacity="0.6"/>
+                    <TextBlock Text="{Binding Status}" Foreground="#00E5FF" FontSize="12" FontFamily="Consolas" HorizontalAlignment="Center"/>
+                </StackPanel>
+            </Border>
+        </DataTemplate>
+    </Window.Resources>
 
-        <!-- 第三排: 兩個 Button -->
-        <StackPanel Grid.Row="2" Orientation="Horizontal" HorizontalAlignment="Center">
-            <Button Content="Add Customer" Command="{Binding AddCustomerCommand}"  Width="120" Height="35" Margin="0,0,20,0" />
-            <Button Content="Test Customer" Command="{Binding TestCustomerCommand}" Width="120" Height="35" Margin="0,0,20,0" />
-        </StackPanel>
+    <Grid Background="{StaticResource StarryBackground}">
+        <Grid VerticalAlignment="Center" HorizontalAlignment="Center">
+            <Grid.RowDefinitions>
+                <RowDefinition Height="Auto" />
+                <RowDefinition Height="Auto" />
+                <RowDefinition Height="Auto" />
+            </Grid.RowDefinitions>
+
+            <!-- 第一排: WorkSeats (銀色厚邊框儀表板 + 內部貪吃蛇動態光纖) -->
+            <Border Grid.Row="0" Margin="0,0,0,40" MinWidth="450" MinHeight="90" 
+                    BorderBrush="{StaticResource SilverMetallic}" BorderThickness="2" 
+                    CornerRadius="8" Background="#1A000000" Padding="6">
+                <!-- 金屬框陰影 -->
+                <Border.Effect>
+                    <DropShadowEffect Color="#000000" BlurRadius="10" ShadowDepth="5" Opacity="0.6"/>
+                </Border.Effect>
+
+                <Grid>
+                    <!-- 內部動態光纖 (貪吃蛇) -->
+                    <Rectangle x:Name="SnakeBorder" StrokeThickness="2" RadiusX="4" RadiusY="4" 
+                               StrokeDashArray="10 6" StrokeDashCap="Square">
+                        <Rectangle.Style>
+                            <Style TargetType="Rectangle">
+                                <Setter Property="Stroke" Value="#409CA3AF"/>
+                                <Style.Triggers>
+                                    <!-- 綁定 IsOccupied 觸發亮藍色 -->
+                                    <DataTrigger Binding="{Binding IsOccupied}" Value="True">
+                                        <Setter Property="Stroke" Value="#00E5FF"/>
+                                        <Setter Property="Effect">
+                                            <Setter.Value>
+                                                <DropShadowEffect Color="#00E5FF" BlurRadius="8" ShadowDepth="0"/>
+                                            </Setter.Value>
+                                        </Setter>
+                                    </DataTrigger>
+                                </Style.Triggers>
+                            </Style>
+                        </Rectangle.Style>
+                        <Rectangle.Triggers>
+                            <!-- 持續流動動畫 -->
+                            <EventTrigger RoutedEvent="Loaded">
+                                <BeginStoryboard>
+                                    <Storyboard>
+                                        <DoubleAnimation Storyboard.TargetProperty="StrokeDashOffset" 
+                                                         From="32" To="0" Duration="0:0:1.5" RepeatBehavior="Forever"/>
+                                    </Storyboard>
+                                </BeginStoryboard>
+                            </EventTrigger>
+                        </Rectangle.Triggers>
+                    </Rectangle>
+
+                    <!-- 工作區文字資訊 -->
+                    <StackPanel Orientation="Horizontal" HorizontalAlignment="Center" VerticalAlignment="Center">
+                        <Label Content="MAIN DOCK:" Foreground="#9CA3AF" FontFamily="Consolas" FontSize="14" Margin="0,0,10,0" VerticalAlignment="Center"/>
+                        <Label Content="{Binding WorkCustomerText}" Foreground="#FFFFFF" FontFamily="Consolas" FontSize="18" FontWeight="SemiBold" Margin="0,0,20,0" VerticalAlignment="Center"/>
+                        <Label Content="|" Foreground="{StaticResource SilverMetallic}" FontSize="18" Margin="0,0,20,0" VerticalAlignment="Center"/>
+                        <Label Content="{Binding BarberStatusText}" Foreground="#00E5FF" FontFamily="Consolas" FontSize="18" FontWeight="Light" VerticalAlignment="Center">
+                            <Label.Effect>
+                                <DropShadowEffect Color="#00E5FF" BlurRadius="5" ShadowDepth="0"/>
+                            </Label.Effect>
+                        </Label>
+                    </StackPanel>
+                </Grid>
+            </Border>
+
+            <!-- 第二排: WaitSeats (等待區太空艙) -->
+            <StackPanel Grid.Row="1" Margin="0,0,0,50">
+                <TextBlock Text="WAITING DOCKS" Foreground="#9CA3AF" FontFamily="Consolas" FontSize="13" Margin="8,0,0,12" FontWeight="SemiBold"/>
+                <ItemsControl ItemsSource="{Binding WaitCustomers}" ItemTemplate="{StaticResource WaitSeatTemplate}">
+                    <ItemsControl.ItemsPanel>
+                        <ItemsPanelTemplate>
+                            <StackPanel Orientation="Horizontal" HorizontalAlignment="Center"/>
+                        </ItemsPanelTemplate>
+                    </ItemsControl.ItemsPanel>
+                </ItemsControl>
+            </StackPanel>
+
+            <!-- 第三排: 控制台按鈕 -->
+            <StackPanel Grid.Row="2" Orientation="Horizontal" HorizontalAlignment="Center">
+                <Button Content="ADD CUSTOMER" Command="{Binding AddCustomerCommand}" 
+                        Style="{StaticResource TechGhostButton}" Width="160" Height="42" Margin="0,0,30,0" />
+
+                <Button Content="TEST CUSTOMER" Command="{Binding TestCustomerCommand}" 
+                        Style="{StaticResource TechGhostButton}" Width="160" Height="42" />
+            </StackPanel>
+        </Grid>
     </Grid>
 </Window>

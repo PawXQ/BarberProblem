@@ -18,6 +18,21 @@ namespace BarberProblem
     {
         ICustomerPresenter customerPresenter;
 
+        // 1. 在這裡加入 IsOccupied 屬性與其私有變數
+        private bool _isOccupied = false;
+        public bool IsOccupied
+        {
+            get => _isOccupied;
+            set
+            {
+                if (_isOccupied != value)
+                {
+                    _isOccupied = value;
+                    OnPropertyChanged(nameof(IsOccupied));
+                }
+            }
+        }
+
         private ObservableCollection<CustomerDTO> _waitCustomers { get; set; } = new ObservableCollection<CustomerDTO>();
         public ObservableCollection<CustomerDTO> WaitCustomers
         {
@@ -37,6 +52,9 @@ namespace BarberProblem
             {
                 _workCustomerText = value;
                 OnPropertyChanged(nameof(WorkCustomerText));
+
+                // 2. 在這裡自動判斷：只要文字不是 "Empty"，代表有客人，把 IsOccupied 設為 true
+                IsOccupied = (_workCustomerText != "Empty");
             }
         }
 
