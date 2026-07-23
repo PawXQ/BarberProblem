@@ -59,7 +59,6 @@ namespace BarberProblem
 
         public ICommand AddCustomerCommand { get; set; }
         public ICommand TestCustomerCommand { get; set; }
-        public ICommand RenderCustomerCommand { get; set; }
 
         public System.Threading.Timer FetchCustomerTimer;
 
@@ -69,7 +68,6 @@ namespace BarberProblem
 
             this.AddCustomerCommand = new RelayCommand(AddCustomer, () => true);
             this.TestCustomerCommand = new RelayCommand(BtnTest_Click, () => true);
-            this.RenderCustomerCommand = new RelayCommand(RenderCustomer, () => true);
 
             this.FetchCustomerTimer = new System.Threading.Timer(FetchCustomer, null, 0, 1000);
         }
@@ -77,11 +75,6 @@ namespace BarberProblem
         public void FetchCustomer(object state)
         {
             this.customerPresenter.FetchCustomer();
-        }
-
-        public void RenderCustomer()
-        {
-            //this.customerPresenter.FetchCustomer();
         }
 
         private void AddCustomer()
@@ -92,11 +85,6 @@ namespace BarberProblem
             {
                 MessageBox.Show($"Customer Filled.");
             }
-        }
-
-        private void FillCustomer()
-        {
-
         }
 
         public void RenderWaitCustomers(List<CustomerDTO> waitCustomers)

@@ -21,9 +21,12 @@ namespace BarberProblem.Presenter
 
         private List<CustomerDTO> waitCustomersDTO = new List<CustomerDTO>();
 
+        public Object Key = new object();
+
         AutoResetEvent AutoResetEvent = new AutoResetEvent(false);
 
         private int sn = 0;
+        private const int WAITCUSTOMERLIMIT = 5;
 
         private CancellationTokenSource cts;
 
@@ -31,37 +34,35 @@ namespace BarberProblem.Presenter
         {
             this.customerView = customerView;
 
-            for (int i = 0; i < 5; i++)
-            {
-                Customer waitCustomer = new Customer();
-                waitCustomer.Name = $"C{sn + 1}";
-                sn++;
-                waitCustomersQueue.Enqueue(waitCustomer);
-            }
-
             StartMission();
         }
 
         public bool AddCustomer()
         {
-            Customer customer = waitCustomersQueue.FirstOrDefault(x => x.Status == "Empty");
-            if (customer != null)
+            lock (Key)
             {
-                customer.Status = "Wait";
+                if (waitCustomersQueue.Count >= 5)
+                {
+                    return false;
+                }
+
+                Customer waitCustomer = new Customer();
+                waitCustomer.Name = $"C{sn + 1}";
+                waitCustomer.Status = "Wait";
+                sn++;
+                waitCustomersQueue.Enqueue(waitCustomer);
                 this.AutoResetEvent.Set();
+
                 if (cts != null)
                 {
                     StopPrepare();
                 }
                 return true;
             }
-
-            return false;
         }
 
         public void FetchCustomer()
         {
-            this.waitCustomersDTO.Clear();
             CustomerDTOTranslate();
             this.customerView.RenderWaitCustomers(this.waitCustomersDTO);
             this.customerView.RenderWorkCustomer(this.WorkCustomer.Status);
@@ -76,22 +77,29 @@ namespace BarberProblem.Presenter
                 {
                     AutoResetEvent.WaitOne();
 
-
-
                     await GetOverHere();
-
-
                 }
             });
         }
 
         private void CustomerDTOTranslate()
         {
+            this.waitCustomersDTO.Clear();
+
             foreach (var waitCustomer in this.waitCustomersQueue)
             {
                 CustomerDTO waitCustomerDTO = new CustomerDTO(waitCustomer);
                 this.waitCustomersDTO.Add(waitCustomerDTO);
             }
+
+            while (this.waitCustomersDTO.Count < WAITCUSTOMERLIMIT)
+            {
+                CustomerDTO waitCustomerDTO = new CustomerDTO();
+                waitCustomerDTO.Name = "None";
+                waitCustomerDTO.Status = "Empty";
+                this.waitCustomersDTO.Add(waitCustomerDTO);
+            }
+
         }
 
         private async Task GetOverHere()
@@ -107,16 +115,11 @@ namespace BarberProblem.Presenter
             this.WorkCustomer.Status = $"{this.WorkCustomer.Name} Work";
             this.BarberStatus = "Busy";
 
-            Customer newWaitCustomer = new Customer();
-            newWaitCustomer.Name = $"C{sn + 1}";
-            sn++;
-            waitCustomersQueue.Enqueue(newWaitCustomer);
-
             await Task.Delay(3000);
             this.WorkCustomer.Status = "Empty";
             this.BarberStatus = "Prepare";
 
-            if (waitCustomersQueue.FirstOrDefault().Status == "Wait")
+            if (waitCustomersQueue.Count > 0)
             {
                 AutoResetEvent.Set();
                 return;

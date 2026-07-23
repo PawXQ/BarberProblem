@@ -27,11 +27,6 @@
             </ItemsControl.ItemTemplate>
         </ItemsControl>-->
 
-        <!--單一 WorkCustomer 的 Label-->
-        <!--<Label Grid.Row="0" Content="{Binding WorkCustomerText}" FontSize="15" Margin="0,0,0,20" HorizontalAlignment="Center"/>-->
-        <!--單一 BarberStatus 的 Label-->
-        <!--<Label Grid.Row="0" Content="{Binding BarberStatusText}" FontSize="15" Margin="0,0,0,20" HorizontalAlignment="Center"/>-->
-
         <StackPanel Grid.Row="0" Orientation="Horizontal" HorizontalAlignment="Center">
             <Label Grid.Row="0" Content="{Binding WorkCustomerText}" FontSize="15" Margin="0,0,0,20" HorizontalAlignment="Center"/>
             <Label Grid.Row="0" Content="{Binding BarberStatusText}" FontSize="15" Margin="20,0,0,20" HorizontalAlignment="Center"/>
@@ -51,7 +46,6 @@
                         <LineBreak></LineBreak>
                         <Run Text="{Binding Status}"></Run>
                     </TextBlock>
-                    <!--<Label Content="{Binding Name}" FontSize="15" Margin="0,0,10,0"/>-->
                 </DataTemplate>
             </ItemsControl.ItemTemplate>
         </ItemsControl>
@@ -60,7 +54,6 @@
         <StackPanel Grid.Row="2" Orientation="Horizontal" HorizontalAlignment="Center">
             <Button Content="Add Customer" Command="{Binding AddCustomerCommand}"  Width="120" Height="35" Margin="0,0,20,0" />
             <Button Content="Test Customer" Command="{Binding TestCustomerCommand}" Width="120" Height="35" Margin="0,0,20,0" />
-            <Button Content="Render Customer" Command="{Binding RenderCustomerCommand}" Width="120" Height="35" />
         </StackPanel>
     </Grid>
 </Window>
