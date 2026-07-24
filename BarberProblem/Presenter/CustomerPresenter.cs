@@ -131,17 +131,17 @@ namespace BarberProblem.Presenter
                 {
                     cts = new CancellationTokenSource();
                     await Task.Delay(3000, this.cts.Token);
-                    if (cts.IsCancellationRequested)
-                    {
-                        cts = null;
-                        return;
-                    }
+
+                    cts.Dispose();
                     cts = null;
                     this.BarberStatus = "Sleep";
                 }
                 catch (OperationCanceledException)
                 {
                     Debug.WriteLine("Baber sleep interrupt.");
+                    cts.Dispose();
+                    cts = null;
+                    return;
                 }
             }
         }
